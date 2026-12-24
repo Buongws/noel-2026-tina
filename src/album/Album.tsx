@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Cover } from './Cover';
 import { EditSheet } from './EditSheet';
@@ -17,6 +17,16 @@ import { Viewer } from './Viewer';
 const EMPTY: AlbumData = { photos: [], stories: [], texts: {} };
 const STORY = MONTHS.length + 1;
 
+/** Tới trang `from` thì tải ảnh đến hết trang `to`: mỗi lần bốn tháng, nhóm cuối kèm luôn Story và trang cuối. */
+const BATCHES = [
+  { from: 0, to: 4 },
+  { from: 3, to: 8 },
+  { from: 7, to: STORY + 1 },
+];
+/** Trong một nhóm, cách nhau chừng này mới tới trang kế: gắn mấy chục ảnh cùng một nhịp thì hiệu ứng bị khựng. */
+const STEP = 120;
+const loadTo = (page: number) => BATCHES.reduce((to, b) => (page >= b.from ? b.to : to), 0);
+
 type Props = { store: Store | null; startAt?: number; onSlide?: (i: number) => void; corner?: ReactNode };
 
 /** Bìa (0), mười hai tháng (1 đến 12), story (13, nếu có), cây thông (trang cuối). */
@@ -27,6 +37,14 @@ export function Album({ store, startAt = 0, onSlide, corner }: Props) {
   const [slide, setSlide] = useState(startAt);
   // Trang đã dừng hẳn. Tải ảnh trang bên và phát video theo số này, để giữa lúc đang vuốt máy không phải làm gì thêm.
   const [rested, setRested] = useState(startAt);
+  // Ảnh đã được phép tải đến hết trang này. Chỉ tăng, để lùi lại không phải tải nữa.
+  const [loaded, setLoaded] = useState(() => loadTo(startAt));
+  const goal = loadTo(rested);
+  useEffect(() => {
+    if (loaded >= goal) return;
+    const next = setTimeout(() => startTransition(() => setLoaded(loaded + 1)), STEP);
+    return () => clearTimeout(next);
+  }, [loaded, goal]);
   const [editing, setEditing] = useState<number | null>(null);
   // Xem lớn: ảnh của một tháng, hoặc story nếu month là STORY.
   const [viewing, setViewing] = useState<{ month: number; index: number } | null>(null);
@@ -80,7 +98,9 @@ export function Album({ store, startAt = 0, onSlide, corner }: Props) {
     clearTimeout(settle.current);
     settle.current = window.setTimeout(() => {
       target.current = Math.round(el.scrollLeft / el.clientWidth);
-      setRested(target.current);
+      const page = target.current;
+      // Vẽ hình trang kề là việc nền: để trình duyệt chen khung hình của hiệu ứng vào giữa.
+      startTransition(() => setRested(page));
     }, 140);
   };
 
@@ -131,6 +151,7 @@ export function Album({ store, startAt = 0, onSlide, corner }: Props) {
             photos={byMonth[m.n]}
             text={(WORDS && data.texts[`m${m.n}`]?.trim()) || CAPTIONS[m.n] || ''}
             near={Math.abs(rested - m.n) <= 1}
+            load={m.n <= loaded || Math.abs(rested - m.n) <= 1}
             active={slide === m.n && rested === m.n && !viewing && editing === null && gallery === null}
             loading={status === 'loading'}
             canEdit={canEdit}
@@ -139,8 +160,8 @@ export function Album({ store, startAt = 0, onSlide, corner }: Props) {
             onAll={setGallery}
           />
         ))}
-        {data.stories.length > 0 && <StorySlide stories={data.stories} month={STORY} near={Math.abs(rested - STORY) <= 1} onOpen={openPhoto} />}
-        <Finale byMonth={byMonth} letter={(WORDS && data.texts.letter) || ''} canEdit={canEdit} near={rested >= LAST - 1} onMonth={go} onRestart={restart} onEdit={editEnd} />
+        {data.stories.length > 0 && <StorySlide stories={data.stories} month={STORY} near={Math.abs(rested - STORY) <= 1} load={STORY <= loaded || Math.abs(rested - STORY) <= 1} onOpen={openPhoto} />}
+        <Finale byMonth={byMonth} letter={(WORDS && data.texts.letter) || ''} canEdit={canEdit} load={STORY < loaded || rested >= LAST - 1} onMonth={go} onRestart={restart} onEdit={editEnd} />
       </div>
       <Snow light={slide > 0 && slide < LAST} paused={viewing !== null || gallery !== null} />
       <LightsNav slide={slide} pages={pages} onGo={go} />

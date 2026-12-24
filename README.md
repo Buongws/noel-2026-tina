@@ -45,6 +45,8 @@ Album có sẵn nằm trong `public/album`: ảnh gốc của trang, video nén 
 | Thứ tự, tháng của ảnh và story có sẵn | `public/album/album.js` |
 | Cảnh Noel ở trang bìa: rừng, cây thông, đèn | `src/album/CoverScene.tsx`, hình cây ở `src/album/pine.ts` |
 | Tạo bản nhỏ 480 px và 800 px cho ảnh có sẵn (chạy `npm run anh` sau khi thêm ảnh vào `public/album`) | `scripts/thu-nho-anh.mjs` |
+| Tải ảnh trước theo nhóm bốn tháng khi lướt | `BATCHES` trong `src/album/Album.tsx` |
+| Trình duyệt giữ ảnh, video, nhạc bao lâu khi deploy lên Vercel (đang là 1 ngày, đổi ảnh mà giữ nguyên tên file thì người xem cũ có thể thấy ảnh cũ thêm một lúc) | `vercel.json` |
 | Ảnh hiện lần lượt khi lướt: lúc bắt đầu ở `reveal.ts`, tốc độ ở `album.css` (`arrive`) | `src/album/reveal.ts` |
 | Nhạc nền: đổi bài thì thay `public/nhac/giang-sinh.m4a` | `src/album/music.ts` |
 | Hai bạn chibi ở trang bìa | `src/album/Couple.tsx` |

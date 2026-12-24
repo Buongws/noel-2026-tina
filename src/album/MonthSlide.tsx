@@ -25,7 +25,10 @@ type Props = {
   month: Month;
   photos: Photo[];
   text: string;
+  /** Trang đang xem hoặc trang kề: có hình chibi và video. */
   near: boolean;
+  /** Tới lượt tải ảnh của trang này. */
+  load: boolean;
   /** Đang ở trang này và không mở bảng nào: video được phát. */
   active: boolean;
   loading: boolean;
@@ -35,9 +38,9 @@ type Props = {
   onAll: (month: number) => void;
 };
 
-type CollageProps = { photos: Photo[]; month: number; near: boolean; active: boolean; onOpen: (month: number, i: number) => void; onAll: (month: number) => void };
+type CollageProps = { photos: Photo[]; month: number; near: boolean; load: boolean; active: boolean; onOpen: (month: number, i: number) => void; onAll: (month: number) => void };
 
-function Collage({ photos, month, near, active, onOpen, onAll }: CollageProps) {
+function Collage({ photos, month, near, load, active, onOpen, onAll }: CollageProps) {
   const [loud, setLoud] = useState('');
   const [lost, setLost] = useState<string[]>([]);
   useEffect(() => {
@@ -67,7 +70,7 @@ function Collage({ photos, month, near, active, onOpen, onAll }: CollageProps) {
             {clip ? (
               <Clip photo={p} playing={active} loud={loud === p.id && active} onLoud={(on) => setLoud(on ? p.id : '')} label={what} />
             ) : (
-              <Pic photo={p} sizes={`${Math.round(w)}px`} near={near} onLost={() => setLost((all) => [...all, p.id])} />
+              <Pic photo={p} sizes={`${Math.round(w)}px`} load={load} first={near} onLost={() => setLost((all) => [...all, p.id])} />
             )}
             {last && <span className="more">+{more}</span>}
             <button className="open" onClick={() => (last ? onAll(month) : onOpen(month, full))} aria-label={last ? `Xem tất cả ${photos.length} mục của tháng ${month}` : `Xem ${what}`} />
@@ -78,7 +81,7 @@ function Collage({ photos, month, near, active, onOpen, onAll }: CollageProps) {
   );
 }
 
-export const MonthSlide = memo(function MonthSlide({ month, photos, text, near, active, loading, canEdit, onEdit, onOpen, onAll }: Props) {
+export const MonthSlide = memo(function MonthSlide({ month, photos, text, near, load, active, loading, canEdit, onEdit, onOpen, onAll }: Props) {
   const { n, flower } = month;
   const Chibi = CHIBI[n];
   return (
@@ -92,7 +95,7 @@ export const MonthSlide = memo(function MonthSlide({ month, photos, text, near, 
         </h2>
       </header>
       {photos.length > 0 ? (
-        <Collage photos={photos} month={n} near={near} active={active} onOpen={onOpen} onAll={onAll} />
+        <Collage photos={photos} month={n} near={near} load={load} active={active} onOpen={onOpen} onAll={onAll} />
       ) : (
         <div className="collage empty">
           {canEdit ? (

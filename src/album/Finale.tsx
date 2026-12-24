@@ -10,7 +10,7 @@ import type { Photo } from './types';
 /** Chỗ treo quả châu trên khung 400 x 520, đi từ gốc lên ngọn. */
 const SPOTS = [[118, 424], [200, 438], [282, 424], [92, 340], [164, 356], [236, 356], [308, 340], [140, 268], [200, 280], [260, 268], [164, 192], [226, 178]];
 
-type Props = { byMonth: Photo[][]; letter: string; canEdit: boolean; near: boolean; onMonth: (n: number) => void; onRestart: () => void; onEdit: () => void };
+type Props = { byMonth: Photo[][]; letter: string; canEdit: boolean; load: boolean; onMonth: (n: number) => void; onRestart: () => void; onEdit: () => void };
 
 function Tree() {
   return (
@@ -47,7 +47,7 @@ function Tree() {
   );
 }
 
-export const Finale = memo(function Finale({ byMonth, letter, canEdit, near, onMonth, onRestart, onEdit }: Props) {
+export const Finale = memo(function Finale({ byMonth, letter, canEdit, load, onMonth, onRestart, onEdit }: Props) {
   return (
     <section className="slide finale" aria-label="Trang cuối">
       <NightSky />
@@ -58,7 +58,7 @@ export const Finale = memo(function Finale({ byMonth, letter, canEdit, near, onM
           const photo = byMonth[m.n][0];
           return (
             <button key={m.n} className="ball" style={{ left: `${SPOTS[i][0] / 4}%`, top: `${SPOTS[i][1] / 5.2}%`, background: m.ground, '--i': i } as CSSProperties} onClick={() => onMonth(m.n)} aria-label={`Xem lại tháng ${m.n}`}>
-              {photo ? <Pic photo={photo} sizes="150px" near={near} /> : <Flower spec={m.flower} />}
+              {photo ? <Pic photo={photo} sizes="150px" load={load} /> : <Flower spec={m.flower} />}
               <i>{m.n}</i>
             </button>
           );

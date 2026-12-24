@@ -173,6 +173,9 @@ label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset:
 .print:hover { transform: scale(1.015); }
 .print > .open { position: absolute; inset: 0; width: 100%; height: 100%; }
 .print img, .print video { display: block; width: 100%; height: 100%; object-fit: cover; background: #e9e2d6; }
+/* Chỉ trang đang xem mới cần hiện dần: cho cả các trang đang tải ngầm chạy theo thì máy phải làm thừa mấy chục hiệu ứng. */
+.slide[data-in] :is(.print, .stories li, .ball) img { opacity: 0; transition: opacity .35s ease-out; }
+.slide[data-in] :is(.print, .stories li, .ball) img[data-got] { opacity: 1; }
 .print.lost img { visibility: hidden; }
 .print.lost::after { content: 'Không mở được ảnh này'; position: absolute; inset: 7px; display: grid; place-content: center; background: #e9e2d6; color: var(--ink); font-size: 14px; }
 .more { position: absolute; inset: 7px; display: grid; place-content: center; background: rgb(0 0 0 / .5); color: #fff; font: 800 min(44px, 38cqmin)/1 var(--display); }

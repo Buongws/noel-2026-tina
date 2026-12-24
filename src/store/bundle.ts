@@ -44,7 +44,13 @@ export async function openBundle(bundle: Bundle, places: (part: number) => strin
   await Promise.all(
     Array.from({ length: bundle.parts }, async (_, i) => {
       const probe = [...bundle.photos, ...(bundle.stories ?? [])].find((p) => p.part === i + 1);
-      for (const base of probe ? places(i + 1) : [])
+      const all = probe ? places(i + 1) : [];
+      // Chỉ có một chỗ thì khỏi dò, đỡ phải tải một ảnh gốc trước khi album hiện ra.
+      if (all.length === 1) {
+        bases.set(i + 1, all[0]);
+        return;
+      }
+      for (const base of all)
         if (await opens(base + probe!.file)) {
           bases.set(i + 1, base);
           return;

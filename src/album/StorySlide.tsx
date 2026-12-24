@@ -5,10 +5,10 @@ import { STORY_CAPTION } from './options';
 import { Pic } from './Pic';
 import type { Photo } from './types';
 
-type Props = { stories: Photo[]; month: number; near: boolean; onOpen: (month: number, index: number) => void };
+type Props = { stories: Photo[]; month: number; near: boolean; load: boolean; onOpen: (month: number, index: number) => void };
 
 /** Tất cả story của năm trên một trang, theo thứ tự ngày đăng. */
-export const StorySlide = memo(function StorySlide({ stories, month, near, onOpen }: Props) {
+export const StorySlide = memo(function StorySlide({ stories, month, near, load, onOpen }: Props) {
   return (
     <section className="slide month story" aria-label="Story 2026">
       <header>
@@ -24,7 +24,7 @@ export const StorySlide = memo(function StorySlide({ stories, month, near, onOpe
         {stories.map((s, i) => (
           <li key={s.id} style={{ '--i': i } as CSSProperties}>
             <button onClick={() => onOpen(month, i)} aria-label={`Story ${i + 1}, tháng ${s.month}`}>
-              <Pic photo={s} sizes={i ? '(min-width: 860px) 10vw, 20vw' : '(min-width: 860px) 20vw, 40vw'} near={near} />
+              <Pic photo={s} sizes={i ? '(min-width: 860px) 10vw, 20vw' : '(min-width: 860px) 20vw, 40vw'} load={load} first={near} />
               <i>{s.month}</i>
             </button>
           </li>
