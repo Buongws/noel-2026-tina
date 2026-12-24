@@ -3,6 +3,3 @@ node_modules
 out
 *.tsbuildinfo
 next-env.d.ts
-
-# Ảnh riêng, không đưa lên git
-public/album
