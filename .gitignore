@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# Ảnh riêng, không đưa lên git
+public/album
